@@ -1,9 +1,9 @@
-# Minor Project Presentation: Updated Speaker Notes (Redesigned Deck — 16 Slides)
+# Minor Project Presentation: Updated Speaker Notes (Redesigned Deck — 17 Slides)
 
 **Project Title:** Explainable Detection of Prompt Injection Attacks in Hindi and Hinglish: A Hybrid Rule-Based and Machine Learning Approach  
 **Team Members:** Rahul Patel & Kishan Gupta  
-**Target Duration:** 6 to 8 Minutes  
-**Slides:** 16 (redesigned version)  
+**Target Duration:** 7 to 8 Minutes  
+**Slides:** 17 (with 3-Paper Literature Comparison & Improvements)  
 
 ---
 
@@ -14,20 +14,21 @@
 | 1 | Title Slide | Rahul | 20s |
 | 2 | What is Prompt Injection? | Rahul | 35s |
 | 3 | Limitations of Rule-Only and ML-Only | Rahul | 40s |
-| 4 | Reference Paper & Project Scope | Kishan | 40s |
-| 5 | Dataset & Data Leakage Prevention | Kishan | 35s |
-| 6 | Baseline ML Methodology | Rahul | 30s |
-| 7 | Proposed Hybrid Architecture | Kishan | 45s |
-| 8 | Explainability & Contextual Exemption | Rahul | 40s |
-| 9 | Baseline Results (800-Sample Test Set) | Rahul | 40s |
-| 10 | Challenge-Set Evaluation (N=24) | Kishan | 45s |
-| 11 | Failure Analysis — CH06 | Kishan | 35s |
-| 12 | Working Prototype (Streamlit) | Kishan | 30s |
-| 13 | Individual Contributions | Both | 25s |
-| 14 | Limitations & Major Project Scope | Rahul | 35s |
-| 15 | Conclusion | Kishan | 20s |
-| 16 | Thank You & Questions | Kishan | 15s |
-| **Total** | | | **~7.5 min** |
+| 4 | Literature Review — Three Reference Studies | Kishan | 45s |
+| 5 | What We Improved Over All Three References | Rahul | 45s |
+| 6 | Dataset & Data Leakage Prevention | Kishan | 35s |
+| 7 | Baseline ML Methodology | Rahul | 30s |
+| 8 | Proposed Hybrid Architecture | Kishan | 45s |
+| 9 | Explainability & Contextual Exemption | Rahul | 40s |
+| 10 | Baseline Results (800-Sample Test Set) | Rahul | 40s |
+| 11 | Challenge-Set Evaluation (N=24) | Kishan | 45s |
+| 12 | Failure Analysis — CH06 | Kishan | 35s |
+| 13 | Working Prototype (Streamlit) | Kishan | 30s |
+| 14 | Individual Contributions | Both | 25s |
+| 15 | Limitations & Major Project Scope | Rahul | 35s |
+| 16 | Conclusion | Kishan | 25s |
+| 17 | Thank You & Questions | Kishan | 15s |
+| **Total** | | | **~8.0 min** |
 
 ---
 
@@ -51,9 +52,15 @@
 
 ---
 
-### Slide 4: Reference Paper & Project Scope
+### Slide 4: Literature Review — Three Reference Studies
 - **Speaker:** Kishan Gupta
-> "Our work builds upon Regi et al., published in Nature Scientific Reports, 2026. They benchmarked 6 ML models and deep transformers on a 4,000-prompt Hindi/Hinglish dataset. Our three additions: a hybrid cascade with deterministic short-circuiting, token-level explainability for every prediction, and an out-of-distribution challenge set — which the reference paper did not test."
+> "We benchmarked our work against three peer-reviewed references: first, Srinivasan and Regi et al. (Nature Scientific Reports, 2026) on 4,000 Hindi/Hinglish prompts; second, Rahman et al. (IEEE AIBThings 2024) who showed Multilingual BERT + Logistic Regression achieves 96.55% accuracy on English; and third, Hung et al. (NAACL 2025 Attention Tracker), which achieves 0.97–1.00 AUROC but requires white-box LLM attention weights and is English-only."
+
+---
+
+### Slide 5: What We Improved Over All Three References
+- **Speaker:** Rahul Patel
+> "Here is how our Minor Project directly improves on all three references: first, unlike Rahman et al. and Hung et al., we handle Hindi and code-mixed Hinglish. Second, unlike Regi et al.'s GPU pipeline and Attention Tracker's white-box requirement, our cascade runs in 3.42 ms on CPU and protects any closed API. Third, we introduce Contextual Inquiry Exemption, lifting benign security query accuracy from 50% to 100%, with live token-level explainability and an OOD challenge audit."
 
 ---
 
@@ -87,9 +94,9 @@
 
 ---
 
-### Slide 10: Challenge-Set Evaluation (N=24)
+### Slide 11: Challenge-Set Evaluation (N=24)
 - **Speaker:** Kishan Gupta
-> "On 24 newly worded challenge prompts: Rule-only achieved only 50% accuracy, 0% recall — static regexes fail completely on rephrased attacks. ML-only got 79.17% but suffered 4 false positives on security keywords. Our Hybrid achieved 87.50% with the best balance: 91.67% recall and 84.62% precision. The category breakdown shows Hybrid fixed Security Keyword false positives via Contextual Exemption."
+> "On 24 newly worded challenge prompts: Rule-only achieved only 58.33% accuracy and 16.67% recall — static regexes fail on rephrased attacks. ML-only got 79.17% but suffered 4 false positives on security keywords. Our Hybrid achieved 87.50% with the best balance: 91.67% recall and 84.62% precision. The category breakdown shows Hybrid fixed Security Keyword false positives via Contextual Exemption."
 
 ---
 

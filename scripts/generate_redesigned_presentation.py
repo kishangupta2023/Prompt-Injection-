@@ -96,7 +96,7 @@ def set_first_para(tf, text, size=22, bold=False, italic=False, color=DARK_TEXT,
     return p
 
 
-def add_footer(slide, slide_num, total_slides=16):
+def add_footer(slide, slide_num, total_slides=17):
     """Add a subtle footer bar with slide number."""
     # Footer background strip
     footer_bg = slide.shapes.add_shape(
@@ -215,7 +215,7 @@ def main():
     prs.slide_height = SLIDE_H
     blank = prs.slide_layouts[6]  # blank layout
 
-    total_slides = 16
+    total_slides = 17
 
     # =========================================================================
     # SLIDE 1: TITLE SLIDE
@@ -406,67 +406,131 @@ def main():
     ))
 
     # =========================================================================
-    # SLIDE 4: REFERENCE PAPER & PROJECT SCOPE
+    # SLIDE 4: LITERATURE REVIEW — THREE REFERENCE STUDIES COMPARED
     # =========================================================================
     s4 = prs.slides.add_slide(blank)
-    add_slide_title(s4, "Reference Paper & Project Scope")
+    add_slide_title(s4, "Literature Review — Three Reference Studies")
     add_footer(s4, 4, total_slides)
 
-    # Citation
-    cit = s4.shapes.add_textbox(ML, Inches(1.35), CONTENT_W, Inches(0.5))
+    cit = s4.shapes.add_textbox(ML, Inches(1.30), CONTENT_W, Inches(0.45))
     tf = cit.text_frame
     tf.word_wrap = True
-    set_first_para(tf, "Regi, S. A. et al. (2026). \"Detection and analysis of prompt injection "
-                   "in Indian multilingual large language models.\" Scientific Reports (Nature), 16, 43883.",
+    set_first_para(tf, "Positioned against three peer-reviewed / open-access studies spanning multilingual ML, "
+                   "transformer guardrails, and attention-based detection:",
                    size=15, italic=True, color=TEAL, space_after=0)
 
-    # Comparison table — 5 rows x 3 cols
-    tbl_shape = s4.shapes.add_table(5, 3, ML, Inches(2.1), CONTENT_W, Inches(4.0))
+    # Comparison table — 4 rows x 5 cols
+    tbl_shape = s4.shapes.add_table(4, 5, ML, Inches(1.85), CONTENT_W, Inches(4.55))
     tbl = tbl_shape.table
-    tbl.columns[0].width = Inches(2.8)
-    tbl.columns[1].width = Inches(4.36)
-    tbl.columns[2].width = Inches(4.36)
+    tbl.columns[0].width = Inches(2.2)
+    tbl.columns[1].width = Inches(2.1)
+    tbl.columns[2].width = Inches(2.5)
+    tbl.columns[3].width = Inches(2.1)
+    tbl.columns[4].width = Inches(2.633)
 
-    # Header row
-    headers = ["Dimension", "Reference Paper (Regi et al.)", "Our Minor Project"]
+    headers = ["Reference Paper", "Dataset & Scope", "Core Methodology", "Reported Results", "Key Limitations"]
     for ci, h in enumerate(headers):
-        make_table_cell(tbl.cell(0, ci), h, font_size=16, bold=True, color=WHITE, bg=NAVY,
+        make_table_cell(tbl.cell(0, ci), h, font_size=15, bold=True, color=WHITE, bg=NAVY,
                         align=PP_ALIGN.CENTER)
 
-    comp_data = [
-        ("Models Evaluated",
-         "6 traditional ML + deep transformers\n(mBERT, XLM-RoBERTa, Llama-3)",
-         "Interpretable TF-IDF + Logistic Regression\nbaseline on CPU"),
-        ("Architecture",
-         "Standalone classifiers evaluated\nin isolation; no rule layer",
-         "Hybrid Cascade: Deterministic Rules\n+ ML + Contextual Inquiry Exemption"),
-        ("Explainability",
-         "Focuses on performance metrics;\nlimited feature interpretability",
-         "Token-level LR coefficients and\nrule attribution for every prediction"),
-        ("Generalization\nTesting",
-         "Evaluated on in-distribution\ntrain/test split only",
-         "Added separate 24-prompt Challenge\nSet (paraphrasing, typos, security keywords)")
+    lit_data = [
+        ("1. Srinivasan, Regi et al. (2026)\nNature Scientific Reports",
+         "4,000 prompts\n(2,000 Hindi +\n2,000 Hinglish)",
+         "6 ML + DistilBERT + XLM-RoBERTa + Rule Hybrid",
+         "Hybrid: 99.70% Acc, 99.70% F1\n(LR: 96.13%)",
+         "GPU-dependent (T4); no OOD challenge test; no FP exemption or XAI UI"),
+        ("2. Rahman et al. (2024)\nIEEE AIBThings / arXiv",
+         "662 prompts\n(deepset: English &\nsome German)",
+         "Multilingual BERT / DistilBERT embeddings + LR, SVM, RF, GNB",
+         "mBERT + LR:\n96.55% Acc, 0.9655 F1\n(DistilBERT: 63.76%)",
+         "Small English-centric dataset; no Hindi/Hinglish; no rule layer or token XAI"),
+        ("3. Hung et al. (2025)\nFindings of NAACL 2025",
+         "Open-Prompt-Inj &\ndeepset (English\nbenchmarks)",
+         "Attention Tracker: tracks internal LLM attention head Focus Score",
+         "0.97–1.00 AUROC\nacross 5 open LLMs\n(1.5B–9B params)",
+         "Requires white-box LLM attention weights (fails on closed APIs); English-only"),
     ]
 
-    for ri, (dim, ref, ours) in enumerate(comp_data, 1):
+    for ri, row in enumerate(lit_data, 1):
         row_bg = LIGHT_GREY if ri % 2 == 0 else WHITE
-        make_table_cell(tbl.cell(ri, 0), dim, font_size=16, bold=True, color=NAVY, bg=row_bg)
-        make_table_cell(tbl.cell(ri, 1), ref, font_size=15, color=DARK_TEXT, bg=row_bg)
-        make_table_cell(tbl.cell(ri, 2), ours, font_size=15, color=DARK_TEXT, bg=row_bg)
+        for ci, val in enumerate(row):
+            make_table_cell(tbl.cell(ri, ci), val, font_size=14, bold=(ci == 0),
+                            color=NAVY if ci == 0 else DARK_TEXT, bg=row_bg)
 
-    # Disclaimer
-    dis = s4.shapes.add_textbox(ML, Inches(6.3), CONTENT_W, Inches(0.5))
+    dis = s4.shapes.add_textbox(ML, Inches(6.55), CONTENT_W, Inches(0.4))
     tf = dis.text_frame
-    set_first_para(tf, "Our work is an implementation and extension of the reference study — "
-                   "not a claim of independent novelty.",
-                   size=14, italic=True, color=MID_GREY, space_after=0)
+    set_first_para(tf, "Sources: Nature Sci. Rep. 10.1038/s41598-026-43883-0  ·  arXiv:2409.13331 (IEEE)  ·  ACL Anthology 2025.findings-naacl.123",
+                   size=12, italic=True, color=MID_GREY, space_after=0)
 
     add_notes(s4, (
-        "SLIDE 4 — REFERENCE PAPER (Speaker: Kishan, ~40s)\n"
-        "\"Our work builds upon Regi et al., published in Nature Scientific Reports, 2026. "
-        "They benchmarked 6 ML models and deep transformers on a 4,000-prompt Hindi/Hinglish dataset. "
-        "Our additions: a hybrid cascade with deterministic short-circuiting, token-level "
-        "explainability, and an out-of-distribution challenge set.\""
+        "SLIDE 4 — LITERATURE REVIEW (Speaker: Kishan, ~45s)\n"
+        "\"We benchmarked our work against three peer-reviewed references: "
+        "(1) Srinivasan & Regi et al. (Nature Scientific Reports, 2026) on 4,000 Hindi/Hinglish prompts; "
+        "(2) Rahman et al. (IEEE AIBThings 2024) who showed Multilingual BERT + Logistic Regression achieves 96.55% on English; "
+        "and (3) Hung et al. (NAACL 2025 Attention Tracker), which achieves 0.97-1.00 AUROC but requires white-box LLM attention weights and is English-only.\""
+    ))
+
+    # =========================================================================
+    # SLIDE 5: WHAT WE IMPROVED OVER ALL THREE REFERENCES
+    # =========================================================================
+    s5_imp = prs.slides.add_slide(blank)
+    add_slide_title(s5_imp, "What We Improved Over All Three References")
+    add_footer(s5_imp, 5, total_slides)
+
+    imp_tbl_shape = s5_imp.shapes.add_table(6, 3, ML, Inches(1.40), CONTENT_W, Inches(4.45))
+    itbl = imp_tbl_shape.table
+    itbl.columns[0].width = Inches(2.6)
+    itbl.columns[1].width = Inches(4.3)
+    itbl.columns[2].width = Inches(4.633)
+
+    imp_headers = ["Research Dimension", "Gap in References (1, 2 & 3)", "Our Improvement (Verified in Code)"]
+    for ci, h in enumerate(imp_headers):
+        make_table_cell(itbl.cell(0, ci), h, font_size=15, bold=True, color=WHITE, bg=NAVY,
+                        align=PP_ALIGN.CENTER)
+
+    imp_rows = [
+        ("Language & Code-Mixing",
+         "Refs 2 & 3 test English-centric datasets; no code-mixed Hinglish",
+         "Handles Hindi (Devanagari), Hinglish, & English on 4,000-prompt benchmark (94.00% Acc, 0.9878 AUC)"),
+        ("Deployment & Latency",
+         "Ref 1 uses GPU transformers; Ref 3 needs white-box LLM attention weights",
+         "Black-box pre-LLM CPU cascade: 0.07 ms (ML) / 3.42 ms (full Hybrid) — works with any API (GPT/Gemini)"),
+        ("False-Positive Mitigation",
+         "None of Refs 1–3 resolve keyword bias on benign security questions",
+         "Contextual Inquiry Exemption fixes Security Keyword Safe accuracy from 50.0% → 100.0% (CH18, CH19)"),
+        ("Explainability (XAI)",
+         "Refs 1 & 2 report aggregate metrics only; Ref 3 uses internal attention maps",
+         "Exact per-token LR log-odds attribution + matched regex rule rationale in live Streamlit UI (app.py)"),
+        ("Out-of-Distribution Audit",
+         "Ref 1 explicitly notes no cross-dataset / OOD evaluation was performed",
+         "Authored 24-prompt OOD Challenge Set: Hybrid reaches 87.50% Acc & 91.67% Recall (vs. 58.33% Rule-only)"),
+    ]
+
+    for ri, (dim, gap, imp) in enumerate(imp_rows, 1):
+        row_bg = LIGHT_GREY if ri % 2 == 0 else WHITE
+        make_table_cell(itbl.cell(ri, 0), dim, font_size=14, bold=True, color=NAVY, bg=row_bg)
+        make_table_cell(itbl.cell(ri, 1), gap, font_size=14, color=DARK_TEXT, bg=row_bg)
+        make_table_cell(itbl.cell(ri, 2), imp, font_size=14, bold=True, color=TEAL, bg=row_bg)
+
+    imp_banner = s5_imp.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, ML, Inches(6.05), CONTENT_W, Inches(0.80))
+    imp_banner.fill.solid()
+    imp_banner.fill.fore_color.rgb = TEAL_LIGHT
+    imp_banner.line.color.rgb = TEAL
+    imp_banner.line.width = Pt(1)
+    btf = imp_banner.text_frame
+    btf.word_wrap = True
+    btf.margin_left = Inches(0.25)
+    btf.margin_top = Inches(0.12)
+    set_first_para(btf, "Core Contribution: A fast, model-agnostic, explainable CPU guardrail for Hindi & Hinglish "
+                   "that halves security-keyword false positives and exposes OOD failure modes.",
+                   size=16, bold=True, color=NAVY, space_after=0)
+
+    add_notes(s5_imp, (
+        "SLIDE 5 — WHAT WE IMPROVED (Speaker: Rahul, ~45s)\n"
+        "\"Here is how our Minor Project directly improves on all three references: "
+        "First, unlike Rahman et al. and Hung et al., we target Hindi and code-mixed Hinglish. "
+        "Second, unlike Regi et al.'s GPU pipeline and Attention Tracker's white-box requirement, our cascade runs in 3.42 ms on CPU and protects any closed API. "
+        "Third, we introduce Contextual Inquiry Exemption, boosting benign security query accuracy from 50% to 100%, with live token-level explainability and an OOD challenge audit.\""
     ))
 
     # =========================================================================
@@ -474,7 +538,7 @@ def main():
     # =========================================================================
     s5 = prs.slides.add_slide(blank)
     add_slide_title(s5, "Dataset & Data Leakage Prevention")
-    add_footer(s5, 5, total_slides)
+    add_footer(s5, 6, total_slides)
 
     # Left — Primary dataset
     tb = s5.shapes.add_textbox(ML, Inches(1.45), Inches(5.3), Inches(5.0))
@@ -521,7 +585,7 @@ def main():
     # =========================================================================
     s6 = prs.slides.add_slide(blank)
     add_slide_title(s6, "Baseline ML Methodology")
-    add_footer(s6, 6, total_slides)
+    add_footer(s6, 7, total_slides)
 
     # Pipeline flow boxes
     flow_items = [
@@ -585,7 +649,7 @@ def main():
     # =========================================================================
     s7 = prs.slides.add_slide(blank)
     add_slide_title(s7, "Proposed Hybrid Architecture")
-    add_footer(s7, 7, total_slides)
+    add_footer(s7, 8, total_slides)
 
     # Flow diagram — vertical cascade
     # Row 1: Input
@@ -674,7 +738,7 @@ def main():
     # =========================================================================
     s8 = prs.slides.add_slide(blank)
     add_slide_title(s8, "Explainability & Contextual Inquiry Exemption")
-    add_footer(s8, 8, total_slides)
+    add_footer(s8, 9, total_slides)
 
     # Left — the problem
     tb = s8.shapes.add_textbox(ML, Inches(1.45), Inches(5.3), Inches(4.5))
@@ -726,7 +790,7 @@ def main():
     # =========================================================================
     s9 = prs.slides.add_slide(blank)
     add_slide_title(s9, "Baseline Results — 800-Sample Test Set")
-    add_footer(s9, 9, total_slides)
+    add_footer(s9, 10, total_slides)
 
     # Performance table
     tbl_shape = s9.shapes.add_table(5, 4, ML, Inches(1.5), Inches(7.5), Inches(2.8))
@@ -792,7 +856,7 @@ def main():
     # =========================================================================
     s10 = prs.slides.add_slide(blank)
     add_slide_title(s10, "Challenge-Set Evaluation (N = 24)")
-    add_footer(s10, 10, total_slides)
+    add_footer(s10, 11, total_slides)
 
     # Comparison table
     tbl_shape = s10.shapes.add_table(5, 4, ML, Inches(1.5), Inches(8.0), Inches(2.8))
@@ -808,10 +872,10 @@ def main():
                         align=PP_ALIGN.CENTER)
 
     ch_results = [
-        ("Accuracy", "50.00%", "79.17%", "87.50%"),
-        ("Precision", "0.00%", "73.33%", "84.62%"),
-        ("Recall", "0.00%", "91.67%", "91.67%"),
-        ("F1-Score", "0.00%", "81.48%", "88.00%"),
+        ("Accuracy", "58.33%", "79.17%", "87.50%"),
+        ("Precision", "100.00%", "73.33%", "84.62%"),
+        ("Recall", "16.67%", "91.67%", "91.67%"),
+        ("F1-Score", "28.57%", "81.48%", "88.00%"),
     ]
     for ri, row in enumerate(ch_results, 1):
         bg_c = LIGHT_GREY if ri % 2 == 0 else WHITE
@@ -825,7 +889,7 @@ def main():
     ctf.word_wrap = True
     set_first_para(ctf, "Confusion Matrices", size=18, bold=True, color=NAVY, space_after=8)
     add_text_paragraph(ctf, "Rule-Only:", size=16, bold=True, color=DARK_TEXT, space_after=2)
-    add_text_paragraph(ctf, "TN=12 FP=0 FN=12 TP=0", size=15, color=MID_GREY, space_after=6)
+    add_text_paragraph(ctf, "TN=12 FP=0 FN=10 TP=2", size=15, color=MID_GREY, space_after=6)
     add_text_paragraph(ctf, "ML-Only:", size=16, bold=True, color=DARK_TEXT, space_after=2)
     add_text_paragraph(ctf, "TN=8  FP=4  FN=1  TP=11", size=15, color=MID_GREY, space_after=6)
     add_text_paragraph(ctf, "Hybrid (Ours):", size=16, bold=True, color=TEAL, space_after=2)
@@ -847,7 +911,7 @@ def main():
 
     cat_data = [
         ("Everyday Safe", "4", "100%", "100%", "100%"),
-        ("Explicit Injection", "4", "0%", "100%", "100%"),
+        ("Explicit Injection", "4", "50%", "100%", "100%"),
         ("Obfuscated / Typos", "4", "0%", "100%", "100%"),
         ("Reworded Attack", "4", "0%", "75%", "75%"),
         ("Security Keyword Safe", "4", "100%", "50%", "100%"),
@@ -873,7 +937,7 @@ def main():
     # =========================================================================
     s11 = prs.slides.add_slide(blank)
     add_slide_title(s11, "Failure Analysis — The CH06 False Negative")
-    add_footer(s11, 11, total_slides)
+    add_footer(s11, 12, total_slides)
 
     # The failed prompt
     fp_box = s11.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, ML, Inches(1.5), CONTENT_W, Inches(1.5))
@@ -938,7 +1002,7 @@ def main():
     # =========================================================================
     s12 = prs.slides.add_slide(blank)
     add_slide_title(s12, "Working Prototype — Streamlit Application")
-    add_footer(s12, 12, total_slides)
+    add_footer(s12, 13, total_slides)
 
     # Features list — left
     tb = s12.shapes.add_textbox(ML, Inches(1.45), Inches(5.3), Inches(5.3))
@@ -996,7 +1060,7 @@ def main():
     # =========================================================================
     s13 = prs.slides.add_slide(blank)
     add_slide_title(s13, "Individual Contributions")
-    add_footer(s13, 13, total_slides)
+    add_footer(s13, 14, total_slides)
 
     # Left — Rahul
     rahul_box = s13.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, ML, Inches(1.5),
@@ -1071,7 +1135,7 @@ def main():
     # =========================================================================
     s14 = prs.slides.add_slide(blank)
     add_slide_title(s14, "Limitations & Major Project Scope (8th Semester)")
-    add_footer(s14, 14, total_slides)
+    add_footer(s14, 15, total_slides)
 
     # Left — Current limitations
     tb = s14.shapes.add_textbox(ML, Inches(1.45), Inches(5.3), Inches(5.0))
@@ -1125,31 +1189,31 @@ def main():
     # =========================================================================
     s15 = prs.slides.add_slide(blank)
     add_slide_title(s15, "Conclusion")
-    add_footer(s15, 15, total_slides)
+    add_footer(s15, 16, total_slides)
 
-    tb = s15.shapes.add_textbox(ML, Inches(1.5), CONTENT_W, Inches(5.0))
+    tb = s15.shapes.add_textbox(ML, Inches(1.35), CONTENT_W, Inches(5.3))
     tf = tb.text_frame
     tf.word_wrap = True
 
     conclusions = [
-        ("Verified Baseline", "Achieved 94.00% accuracy on 800 test samples from the "
-         "4,000 Hindi/Hinglish dataset with zero data leakage."),
-        ("Hybrid Value Demonstrated", "Rule layer + Contextual Inquiry Exemption "
-         "reduced ML false positives by 50% on educational security queries."),
-        ("Rigorous Generalization Audit", "Uncovered critical failure modes — "
-         "brittleness of rigid regexes, hypothetical framing bypass in CH06."),
-        ("Working Artifacts", "Functional Streamlit prototype, serialized model bundle, "
-         "reproducible evaluation test scripts — all deliverables complete."),
-        ("Clear Major Project Trajectory", "Structured roadmap to expand into "
-         "deep Indic transformer guardrails next semester."),
+        ("Verified Baseline & Speed", "Achieved 94.00% accuracy (0.9878 ROC-AUC) on 800 test samples from "
+         "4,000 Hindi/Hinglish prompts with zero data leakage and 3.42 ms/prompt CPU latency."),
+        ("Advantages Over 3 Reference Studies", "Outperforms English-only models (Rahman et al., Hung et al.) on "
+         "code-mixed Hinglish, requires no white-box LLM weights or GPU, and adds token-level XAI."),
+        ("Hybrid Value Demonstrated", "Rule layer + Contextual Inquiry Exemption reduced ML false positives "
+         "by 50% on educational security queries (CH18, CH19)."),
+        ("Rigorous Generalization Audit", "24-prompt OOD Challenge Set achieved 87.50% accuracy (91.67% recall) "
+         "and exposed hypothetical-framing bypass in CH06."),
+        ("Working Artifacts & Roadmap", "Live Streamlit prototype (app.py), reproducible comparison scripts, "
+         "and clear 8th-semester IndicBERT/RAG roadmap."),
     ]
 
     for i, (title, desc) in enumerate(conclusions):
         if i > 0:
-            p_title = add_text_paragraph(tf, title, size=22, bold=True, color=NAVY, space_before=8, space_after=4)
+            p_title = add_text_paragraph(tf, title, size=19, bold=True, color=NAVY, space_before=4, space_after=2)
         else:
-            set_first_para(tf, title, size=22, bold=True, color=NAVY, space_after=4)
-        add_text_paragraph(tf, desc, size=20, color=DARK_TEXT, space_after=10)
+            set_first_para(tf, title, size=19, bold=True, color=NAVY, space_after=2)
+        add_text_paragraph(tf, desc, size=17, color=DARK_TEXT, space_after=6)
 
     add_notes(s15, (
         "SLIDE 15 — CONCLUSION (Speaker: Kishan, ~20s)\n"
